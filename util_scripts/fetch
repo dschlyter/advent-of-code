@@ -1,5 +1,6 @@
 #!/bin/bash
 
+
 # Setup:
 # 1. Fetch an input with the webinspector
 # 2. Save your cookie header to ~/.secrets/advent-cookie (session= should be included)
@@ -7,8 +8,7 @@
 
 set -e
 
-# change this each year
-curr_year="2025"
+curr_year="$(date '+%Y')"
 file_ending="py"
 file_prefix=""
 
@@ -35,7 +35,9 @@ curl "https://adventofcode.com/$curr_year/day/$date" | python3 -c "import re,sys
 ydate=$((date - 1))
 old_file="${file_prefix}day$ydate.${file_ending}"
 new_file="${file_prefix}day$date.${file_ending}"
-if [[ -f "$old_file" ]]; then
+if [[ -f "$new_file" ]]; then
+    echo "$new_file already exists, not overwriting"
+elif [[ -f "$old_file" ]]; then
     cp "$old_file" "$new_file"
     sed -i -e "s/day$ydate/day$date/" "$new_file"
     sed -i -e "s/Day$ydate/Day$date/" "$new_file"

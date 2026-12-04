@@ -10,5 +10,6 @@ Advent of Code
 * 2023 [Python](python)
 * 2024 [Rust](rust)
 * 2025 [Python](python)
+* 2026 [Python](python)
 
 Next year: Elixir?

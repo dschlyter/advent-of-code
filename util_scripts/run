@@ -13,8 +13,9 @@ input=${2:-}
 if [[ "$program" == *.rs ]]; then
     export RUST_BACKTRACE=1
     ex="cargo run"
-elif [[ "$program" == *.rs ]]; then
-    ex="python"
+elif [[ "$program" == *.py ]]; then
+    py=$(command -v python3 || command -v python)
+    ex="$py $program"
 else
     echo "Unsupported program $program"
     exit 1
