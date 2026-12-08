@@ -8,11 +8,12 @@
 
 set -e
 
-curr_year="$(date '+%Y')"
+curr_year="$(date -d '4 hours ago' '+%Y')"
 file_ending="py"
 file_prefix=""
 
-curr_date="$(date '+%-d')"
+# after midnight, keep the previous day until the new puzzle is out
+curr_date="$(date -d '4 hours ago' '+%-d')"
 date="${1:-$curr_date}"
 cookie="$(cat $HOME/.secrets/advent-cookie)"
 
