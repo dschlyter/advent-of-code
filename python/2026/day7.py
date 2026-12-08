@@ -82,54 +82,32 @@ def find(params, node, mem):
 
 def p2(lines):
     params = parse(lines)
-    loc = dict()
 
-    while True:
-        loc_before = len(loc)
-        for p, refs in params.items():
-            for r in refs:
-                if r[0] == "at":
-                    loc[p] = r[1]
-                elif r[0] == "from":
-                    p1 = p
-                    p2 = r[2]
-                    d = r[1]
-                    if p2 in loc:
-                        loc[p1] = util.add(loc[p2], d)
-                    elif p1 in loc:
-                        loc[p2] = util.add(loc[p1], util.neg(d))
-                elif r[0] == "between":
-                    p1 = r[1]
-                    p2 = p
-                    p3 = r[2]
-                    if p1 in loc and p3 in loc:
-                        l1 = loc[p1]
-                        l3 = loc[p3]
-                        loc[p2] = (int((l1[0] + l3[0])/2), int((l1[1] + l3[1])/2))
-                    elif p2 in loc and p3 in loc:
-                        l2 = loc[p2]
-                        l3 = loc[p3]
-                        loc[p1] = util.add(l2, util.sub(l2, l3))
-                    elif p1 in loc and p2 in loc:
-                        l1 = loc[p1]
-                        l2 = loc[p2]
-                        loc[p3] = util.add(l2, util.sub(l2, l1))
+    # split into two separate equation systems - solve each with gauss
+    x = []
+    y = []
+    
+    for p, refs in params.items():
+        for r in refs:
+            if r[0] == "at":
+                x.append({p: 1, '=': r[1][0]})
+                y.append({p: 1, '=': r[1][1]})
+            elif r[0] == "from":
+                p2 = r[2]
+                d = r[1]
+                x.append({p: 1, p2: -1, '=': d[0]})
+                y.append({p: 1, p2: -1, '=': d[1]})
+            elif r[0] == "between":
+                p2 = r[1]
+                p3 = r[2]
+                x.append({p: 2, p2: -1, p3: -1, '=': 0})
+                y.append({p: 2, p2: -1, p3: -1, '=': 0})
 
-        loc_after = len(loc)
-        if loc_after > loc_before:
-            print(loc_after, "/", len(params), "added:", loc_after - loc_before)
-        else:
-            print("No new locations found")
-            break
+    x_sol = util.gauss(x, return_type=int)
+    y_sol = util.gauss(y, return_type=int)
 
-    # 327/631 pos found
-
-    print("Shovel loc (part 1)", loc.get("SHOVEL"))
-    ans = loc.get("X")
-    if ans:
-        print(ans[0], ans[1], sep=",")
-    else:
-        print("X not found (ok for test input)")
+    print("Shovel loc (part 1)", x_sol.get("SHOVEL"), y_sol.get("SHOVEL"))
+    print(x_sol.get("X"), y_sol.get("X"), sep=",")
 
 if __name__ == "__main__":
     main()

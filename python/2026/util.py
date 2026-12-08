@@ -1,6 +1,7 @@
 import re
 import sys
 import time
+from fractions import Fraction
 
 def read_input(filename):
     with open(filename) as file:
@@ -76,6 +77,48 @@ def sub(p1, p2):
 
 def neg(p1):
     return (-p1[0], -p1[1])
+
+# gaussian elimination - solve a linear equation system like 2a + 3b = 8, 4a + 1b = 6
+# use dicts for sparse rows
+# [{'a': 2, 'b': 3, '=': 8}, ...]
+def gauss(rows, return_type=float):
+    # use fraction to avoid rounding issues
+    mat = [{s: Fraction(c) for s, c in row.items()} for row in rows]
+    keys = {c for r in rows for c in r if c != '='}
+    used_rows = set()
+    for pivot in keys:
+        pi = None
+        for i, r in enumerate(mat):
+            if i in used_rows:
+                continue
+            if pivot in r and r[pivot] != Fraction(0):
+                pi = i
+                break
+        if pi is None:
+            continue
+
+        used_rows.add(pi)
+        pivot_row = mat[pi]
+        div = pivot_row[pivot]
+        for col in pivot_row:
+            pivot_row[col] /= div
+        for i, r2 in enumerate(mat):
+            if i == pi or r2.get(pivot, Fraction(0)) == Fraction(0):
+                continue
+            row_mult = r2[pivot]
+            for k in pivot_row.keys():
+                r2[k] = r2.get(k, Fraction(0)) - (row_mult * pivot_row[k])
+    
+    sol = {}
+    for r in mat:
+        non_zero = [k for k, v in r.items() if v != Fraction(0) and k != '=']
+        if len(non_zero) == 1 and '=' in r:
+            c = non_zero[0]
+            sol[c] = r['='] / r[c]
+            if return_type:
+                sol[c] = return_type(sol[c])
+
+    return sol
 
 def get(l: list, i: int, default=None):
     if i < 0 or i >= len(l):
