@@ -71,6 +71,11 @@ def print_state(state_map, flip=False):
 def add(p1, p2):
     return (p1[0] + p2[0], p1[1] + p2[1])
 
+def sub(p1, p2):
+    return (p1[0] - p2[0], p1[1] - p2[1])
+
+def neg(p1):
+    return (-p1[0], -p1[1])
 
 def get(l: list, i: int, default=None):
     if i < 0 or i >= len(l):
