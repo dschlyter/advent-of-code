@@ -1,6 +1,8 @@
 import re
 import sys
 import time
+import math
+
 from fractions import Fraction
 
 def read_input(filename):
@@ -84,14 +86,14 @@ def neg(p1):
 def gauss(rows, return_type=float):
     # use fraction to avoid rounding issues
     mat = [{s: Fraction(c) for s, c in row.items()} for row in rows]
-    keys = {c for r in rows for c in r if c != '='}
+    keys = sorted({c for r in rows for c in r if c != '='})
     used_rows = set()
     for pivot in keys:
         pi = None
         for i, r in enumerate(mat):
             if i in used_rows:
                 continue
-            if pivot in r and r[pivot] != Fraction(0):
+            if r.get(pivot):
                 pi = i
                 break
         if pi is None:
@@ -119,6 +121,17 @@ def gauss(rows, return_type=float):
                 sol[c] = return_type(sol[c])
 
     return sol
+
+def solve_quadratic(a, b, c):
+    d = b*b - 4*a*c
+    if d < 0:
+        return []
+    r = math.sqrt(d)
+    return sorted({(-b - r) / (2*a), (-b + r) / (2*a)})
+
+# sum 1..N
+def series_sum(n):
+    return (n + 1) * n // 2
 
 def get(l: list, i: int, default=None):
     if i < 0 or i >= len(l):
