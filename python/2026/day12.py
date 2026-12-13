@@ -101,7 +101,7 @@ def find_recursive_paths_simple(room, room_conn):
     half = int(len(room) / 2)
     end = len(room) - 1
     # testing shows that even at higher levels, we just exit in the middle anyways
-    entrys = [(0, half), (half, end), (end, half), (half)]
+    entrys = [(0, half), (half, end), (end, half), (half, 0)]
     exits = [(-1, half), (half, end+1), (end+1, half), (half, -1)]
 
     paths = [(i1, i2) for i1 in range(3) for i2 in range(i1+1, 4)]
